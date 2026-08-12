@@ -1,22 +1,16 @@
-﻿using MiniAutomationToolkit.Core.Pages;
+﻿using MiniAutomationToolkit.Core.Validation;
 
-var pages = new List<BasePage>
-{
-    new LoginPage(),
-    new HomePage()
-};
+int[] testValues = { 5, -5, 0 };
 
-foreach (var page in pages)
+foreach (int value in testValues)
 {
-    page.Load();
+    try
+    {
+        Guard.EnsurePositive(value);
+        Console.WriteLine($"{value} is valid");
+    }
+    catch (ValidationException ex)
+    {
+        Console.WriteLine($"Caught: {ex.Message}");
+    }
 }
-
-// проверка уникальности URL через LINQ
-var uniqueUrlCount = pages.Select(p => p.Url).Distinct().Count();
-
-if (uniqueUrlCount != pages.Count)
-{
-    throw new InvalidOperationException("Duplicate page URLs found.");
-}
-
-Console.WriteLine("All page URLs are unique");
