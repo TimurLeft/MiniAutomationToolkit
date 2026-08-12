@@ -1,33 +1,22 @@
-﻿using MiniAutomationToolkit.Core.Models;
+﻿using MiniAutomationToolkit.Core.Pages;
 
-// создание
-var user = new UserDto("Alex Smith", "alex@example.com");
-Console.WriteLine($"Created user: {user.Name}, {user.Email}");
-
-// Равенство объектов с одинаковыми значениями
-var user2 = new UserDto("Alex Smith", "alex@example.com");
-Console.WriteLine($"Users are equal: {user == user2}");
-
-// Неизменяемость — эту строку раскомментировать нельзя, она не скомпилируется:
-// user.Name = "Bob";   // ошибка компиляции — свойство только для чтения
-
-// Некорректные данные — все ошибки перехватываются м, программа не падает
-var invalidCases = new (string name, string email)[]
+var pages = new List<BasePage>
 {
-    ("", "alex@example.com"),          // пустое имя
-    ("Alex Smith", ""),                 // пустой email
-    ("Alex Smith", "alexexample.com"),  // нет @
-    ("Alex Smith", "alex @example.com") // пробел в email
+    new LoginPage(),
+    new HomePage()
 };
 
-foreach (var (name, email) in invalidCases)
+foreach (var page in pages)
 {
-    try
-    {
-        var invalid = new UserDto(name, email);
-    }
-    catch (ArgumentException ex)
-    {
-        Console.WriteLine($"Validation error: {ex.Message}");
-    }
+    page.Load();
 }
+
+// проверка уникальности URL через LINQ
+var uniqueUrlCount = pages.Select(p => p.Url).Distinct().Count();
+
+if (uniqueUrlCount != pages.Count)
+{
+    throw new InvalidOperationException("Duplicate page URLs found.");
+}
+
+Console.WriteLine("All page URLs are unique");
