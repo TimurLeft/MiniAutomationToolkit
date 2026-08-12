@@ -1,27 +1,33 @@
-﻿using MiniAutomationToolkit.Core.Helpers;
+﻿using MiniAutomationToolkit.Core.Models;
 
-var fileNames = new List<string>
+// создание
+var user = new UserDto("Alex Smith", "alex@example.com");
+Console.WriteLine($"Created user: {user.Name}, {user.Email}");
+
+// Равенство объектов с одинаковыми значениями
+var user2 = new UserDto("Alex Smith", "alex@example.com");
+Console.WriteLine($"Users are equal: {user == user2}");
+
+// Неизменяемость — эту строку раскомментировать нельзя, она не скомпилируется:
+// user.Name = "Bob";   // ошибка компиляции — свойство только для чтения
+
+// Некорректные данные — все ошибки перехватываются м, программа не падает
+var invalidCases = new (string name, string email)[]
 {
-    "screen_001.png", "error_2024.log", "screen_002.png", "debug.txt",
-    "report.txt", "screen_003.PNG", "system.log", "notes.txt",
-    "screen_004.png", "trace.log", "backup.txt", "screen_005.png",
-    "info.log", "readme.txt", "screen_006.png", "warning.log",
-    "data.txt", "screen_007.png", "output.log", "summary.txt"
+    ("", "alex@example.com"),          // пустое имя
+    ("Alex Smith", ""),                 // пустой email
+    ("Alex Smith", "alexexample.com"),  // нет @
+    ("Alex Smith", "alex @example.com") // пробел в email
 };
 
-string firstScreenshot = FileSearcher.FindFirstScreenshot(fileNames);
-Console.WriteLine($"First screenshot: {firstScreenshot}");
-
-var fileNamesWithoutScreenshots = new List<string>
+foreach (var (name, email) in invalidCases)
 {
-    "error.log", "debug.txt", "system.log", "notes.txt", "report.txt"
-};
-
-try
-{
-    FileSearcher.FindFirstScreenshot(fileNamesWithoutScreenshots);
-}
-catch (FileNotFoundException ex)
-{
-    Console.WriteLine($"Error: {ex.Message}");
+    try
+    {
+        var invalid = new UserDto(name, email);
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine($"Validation error: {ex.Message}");
+    }
 }
