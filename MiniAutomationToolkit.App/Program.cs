@@ -1,20 +1,27 @@
-﻿using MiniAutomationToolkit.Core.Models;
-using MiniAutomationToolkit.Core.Services;
+﻿using MiniAutomationToolkit.Core.Helpers;
 
-var testCases = new (decimal amount, ClientType type)[]
+var fileNames = new List<string>
 {
-    (500, ClientType.Vip),
-    (2000, ClientType.Vip),
-    (800, ClientType.Premium),
-    (1000, ClientType.Premium),
-    (1500, ClientType.Premium),
-    (500, ClientType.Regular),
-    (1500, ClientType.Regular),
-    (1000, ClientType.Regular)
+    "screen_001.png", "error_2024.log", "screen_002.png", "debug.txt",
+    "report.txt", "screen_003.PNG", "system.log", "notes.txt",
+    "screen_004.png", "trace.log", "backup.txt", "screen_005.png",
+    "info.log", "readme.txt", "screen_006.png", "warning.log",
+    "data.txt", "screen_007.png", "output.log", "summary.txt"
 };
 
-foreach (var (amount, type) in testCases)
+string firstScreenshot = FileSearcher.FindFirstScreenshot(fileNames);
+Console.WriteLine($"First screenshot: {firstScreenshot}");
+
+var fileNamesWithoutScreenshots = new List<string>
 {
-    decimal discount = DiscountCalculator.CalculateDiscount(amount, type);
-    Console.WriteLine($"Client: {type}, amount: {amount}, discount: {discount}");
+    "error.log", "debug.txt", "system.log", "notes.txt", "report.txt"
+};
+
+try
+{
+    FileSearcher.FindFirstScreenshot(fileNamesWithoutScreenshots);
+}
+catch (FileNotFoundException ex)
+{
+    Console.WriteLine($"Error: {ex.Message}");
 }
