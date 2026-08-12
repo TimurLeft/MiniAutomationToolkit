@@ -1,16 +1,37 @@
-﻿using MiniAutomationToolkit.Core.Validation;
+﻿using MiniAutomationToolkit.Core.Models;
+using MiniAutomationToolkit.Core.Repositories;
 
-int[] testValues = { 5, -5, 0 };
+var csvPath = Path.Combine(AppContext.BaseDirectory, "data", "products.csv");
+var products = ProductRepository.LoadFromCsv(csvPath);
 
-foreach (int value in testValues)
+Console.WriteLine($"Loaded products: {products.Count}");
+
+// Food дешевле 10
+Console.WriteLine("Food under 10:");
+var food10 = ProductRepository.GetAffordableProducts(products, ProductCategory.Food, 10);
+if (food10.Count == 0)
 {
-    try
+    Console.WriteLine("No products found");
+}
+else
+{
+    foreach (var name in food10)
     {
-        Guard.EnsurePositive(value);
-        Console.WriteLine($"{value} is valid");
+        Console.WriteLine($"- {name}");
     }
-    catch (ValidationException ex)
+}
+
+// Food дешевле 1
+Console.WriteLine("Food under 1:");
+var food1 = ProductRepository.GetAffordableProducts(products, ProductCategory.Food, 1);
+if (food1.Count == 0)
+{
+    Console.WriteLine("No products found");
+}
+else
+{
+    foreach (var name in food1)
     {
-        Console.WriteLine($"Caught: {ex.Message}");
+        Console.WriteLine($"- {name}");
     }
 }
